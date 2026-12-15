@@ -69,3 +69,9 @@ body{min-height:100vh;font-family:Georgia,'Segoe UI',serif;color:#fff;background
 .tree3d{width:min(420px,94vw);height:min(520px,62vh);min-height:380px;position:relative}
 .tree3d canvas{display:block;width:100%;height:100%;cursor:grab;outline:none}
 .drag{opacity:.6;font-size:.85rem;font-family:'Segoe UI',sans-serif}
+
+/* Màn cây thông: nền đêm xanh đen như trời sao */
+#s-tree{background:radial-gradient(ellipse at 50% 60%,#0b3d2f 0%,#08241e 38%,#030c0a 88%)}
+#s-tree .title{text-shadow:0 0 18px rgba(255,223,142,.5)}
+.tree3d{width:min(560px,100vw);height:min(660px,68vh)}
+#fx{z-index:3}
