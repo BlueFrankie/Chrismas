@@ -18,18 +18,18 @@ $('question').textContent=C.finalQuestion;
 $('yes').textContent=C.yesText;$('no').textContent=C.noText;
 
 // Cây thông quà tặng
-const slots=[[50,12],[38,33],[63,35],[27,58],[50,55],[73,58],[34,78],[66,78]]; // vị trí % trên cây
+const slots=[[50,27],[37,45],[63,45],[26,64],[50,61],[74,64],[38,75],[62,75]]; // vị trí % trên cây
 $('treeTitle').textContent=C.treeTitle;$('treeHint').textContent=C.treeHint;
 let opened=0;
 const upd=()=>{$('count').textContent=`Đã mở ${opened}/${C.gifts.length} món quà`;if(opened===C.gifts.length)$('toEnd').hidden=false};
 C.gifts.slice(0,slots.length).forEach((g,i)=>{
   const b=document.createElement('button');b.className='ornament';
   b.style.left=slots[i][0]+'%';b.style.top=slots[i][1]+'%';b.style.animationDelay=(i*.5)+'s';
-  b.innerHTML='<span></span>';b.firstChild.textContent='🎁';b.setAttribute('aria-label','Mở quà '+(i+1));
+  b.innerHTML='<span class="box c'+(i%4)+'"></span>';b.setAttribute('aria-label','Mở quà '+(i+1));
   b.onclick=()=>{
     $('gIcon').textContent=g.icon;$('gTitle').textContent=g.title;$('gText').textContent=g.text;
     $('modal').hidden=false;hearts(12);
-    if(!b.classList.contains('opened')){b.classList.add('opened');b.firstChild.textContent=g.icon;opened++;upd()}
+    if(!b.classList.contains('opened')){b.classList.add('opened');b.firstChild.className='';b.firstChild.textContent=g.icon;opened++;upd()}
   };
   $('tree').appendChild(b);
 });
