@@ -1,0 +1,42 @@
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--rose:#e8576f;--gold:#f4d03f;--paper:#fffaf2}
+body{min-height:100vh;font-family:Georgia,'Segoe UI',serif;color:#fff;background:linear-gradient(160deg,#2a0f1f,#1a1033 55%,#0b1d2e);overflow-x:hidden}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:1}
+.screen{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;padding:2rem 1.2rem;position:relative;z-index:2;text-align:center}
+.screen.active{display:flex;animation:in .9s both}
+@keyframes in{from{opacity:0;transform:translateY(20px)}}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.title{font-size:clamp(1.6rem,6vw,2.4rem);color:var(--gold)}
+.hint{opacity:.85;font-style:italic}
+.btn{background:var(--rose);color:#fff;border:0;padding:.8rem 1.8rem;border-radius:30px;font:1rem 'Segoe UI',sans-serif;cursor:pointer;transition:.2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.btn.ghost{background:transparent;border:2px solid var(--gold);color:var(--gold)}
+/* Phong bì */
+.envelope{width:min(300px,80vw);height:200px;background:#d94f64;border-radius:8px;position:relative;cursor:pointer;box-shadow:0 15px 40px rgba(0,0,0,.5);animation:float 3s ease-in-out infinite;transition:transform .6s}
+.envelope::before{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent 49%,rgba(0,0,0,.12) 50%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49%,rgba(0,0,0,.12) 50%) right/50% 100% no-repeat;border-radius:8px}
+.flap{position:absolute;top:0;left:0;width:100%;height:110px;background:#c23e55;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s}
+.heart{position:absolute;top:75px;left:50%;transform:translateX(-50%);font-size:2.2rem;animation:beat 1.4s infinite}
+.envelope.open{transform:scale(1.2);opacity:0;transition:transform .9s,opacity .9s}
+.envelope.open .flap{transform:rotateX(180deg)}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes beat{50%{transform:translateX(-50%) scale(1.2)}}
+/* Thư */
+.paper{background:var(--paper);color:#4a2f2f;border-radius:14px;padding:2rem 1.6rem;max-width:520px;width:100%;box-shadow:0 15px 40px rgba(0,0,0,.45);text-align:left;display:flex;flex-direction:column;gap:1rem}
+.paper.center{text-align:center;align-items:center}
+.paper h2{color:var(--rose);font-size:1.6rem}
+#letter p{font-size:1.1rem;line-height:1.8;margin-bottom:.8rem;opacity:0;animation:fade 1s forwards}
+.sign{align-self:flex-end;font-style:italic;font-size:1.1rem}
+.days{font-size:.95rem;color:#8a5a5a;text-align:center;font-family:'Segoe UI',sans-serif}
+.big{font-size:4rem}
+/* Kỷ niệm */
+.memories{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.2rem;max-width:760px;width:100%}
+.mem{background:#fff;color:#4a2f2f;padding:.7rem .7rem 1rem;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.45);transform:rotate(var(--r))}
+.mem:nth-child(odd){--r:-2deg}.mem:nth-child(even){--r:2deg}
+.mem .ph{aspect-ratio:1;background:linear-gradient(135deg,#ffd1dc,#ffb6c1);display:flex;align-items:center;justify-content:center;font-size:3.5rem;overflow:hidden}
+.mem img{width:100%;height:100%;object-fit:cover}
+.mem p{margin-top:.6rem;font-style:italic}
+/* Lý do */
+.reasons{list-style:none;display:grid;gap:.9rem;max-width:480px;width:100%}
+.reasons li{background:rgba(255,255,255,.1);padding:1rem 1.2rem;border-radius:14px;border-left:4px solid var(--rose);text-align:left;opacity:0;animation:fade .8s forwards}
+.answers{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;min-height:56px;position:relative}
+.final{color:var(--rose);font-size:1.3rem;font-weight:bold}

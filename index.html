@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gửi em, vào mùa Giáng sinh 💌</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<!-- 1. Phong bì -->
+<section id="s-env" class="screen active">
+  <div class="envelope" id="envelope">
+    <div class="flap"></div><div class="heart">❤️</div>
+  </div>
+  <p class="hint" id="hint"></p>
+</section>
+
+<!-- 2. Thư -->
+<section id="s-letter" class="screen">
+  <div class="paper">
+    <h2 id="greet"></h2>
+    <div id="letter"></div>
+    <p class="sign" id="sign"></p>
+    <p class="days" id="days"></p>
+    <button class="btn" data-next="s-mem">Xem kỷ niệm của mình →</button>
+  </div>
+</section>
+
+<!-- 3. Kỷ niệm -->
+<section id="s-mem" class="screen">
+  <h2 class="title">Những khoảnh khắc của mình</h2>
+  <div class="memories" id="memories"></div>
+  <button class="btn" data-next="s-why">Vì sao anh yêu em →</button>
+</section>
+
+<!-- 4. Lý do -->
+<section id="s-why" class="screen">
+  <h2 class="title">Vì sao anh yêu em</h2>
+  <ul class="reasons" id="reasons"></ul>
+  <button class="btn" data-next="s-end">Còn một điều nữa →</button>
+</section>
+
+<!-- 5. Câu hỏi cuối -->
+<section id="s-end" class="screen">
+  <div class="paper center">
+    <div class="big">🎁</div>
+    <h2 id="question"></h2>
+    <div class="answers" id="answers">
+      <button class="btn" id="yes"></button>
+      <button class="btn ghost" id="no"></button>
+    </div>
+    <p class="final" id="final"></p>
+  </div>
+</section>
+
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
