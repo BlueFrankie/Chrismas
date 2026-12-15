@@ -17,22 +17,16 @@ $('reasons').innerHTML=C.reasons.map((r,i)=>`<li style="animation-delay:${i*.6}s
 $('question').textContent=C.finalQuestion;
 $('yes').textContent=C.yesText;$('no').textContent=C.noText;
 
-// Cây thông quà tặng
-const slots=[[50,27],[37,45],[63,45],[26,64],[50,61],[74,64],[38,75],[62,75]]; // vị trí % trên cây
+// Cây thông 3D quà tặng (cảnh dựng trong tree3d.js)
 $('treeTitle').textContent=C.treeTitle;$('treeHint').textContent=C.treeHint;
-let opened=0;
-const upd=()=>{$('count').textContent=`Đã mở ${opened}/${C.gifts.length} món quà`;if(opened===C.gifts.length)$('toEnd').hidden=false};
-C.gifts.slice(0,slots.length).forEach((g,i)=>{
-  const b=document.createElement('button');b.className='ornament';
-  b.style.left=slots[i][0]+'%';b.style.top=slots[i][1]+'%';b.style.animationDelay=(i*.5)+'s';
-  b.innerHTML='<span class="box c'+(i%4)+'"></span>';b.setAttribute('aria-label','Mở quà '+(i+1));
-  b.onclick=()=>{
-    $('gIcon').textContent=g.icon;$('gTitle').textContent=g.title;$('gText').textContent=g.text;
-    $('modal').hidden=false;hearts(12);
-    if(!b.classList.contains('opened')){b.classList.add('opened');b.firstChild.className='';b.firstChild.textContent=g.icon;opened++;upd()}
-  };
-  $('tree').appendChild(b);
-});
+const openedSet=new Set();
+const upd=()=>{$('count').textContent=`Đã mở ${openedSet.size}/${C.gifts.length} món quà`;if(openedSet.size===C.gifts.length)$('toEnd').hidden=false};
+window.onGiftClick=i=>{
+  const g=C.gifts[i];if(!g)return;
+  $('gIcon').textContent=g.icon;$('gTitle').textContent=g.title;$('gText').textContent=g.text;
+  $('modal').hidden=false;hearts(12);
+  if(!openedSet.has(i)){openedSet.add(i);window.Tree3D&&Tree3D.markOpened(i);upd()}
+};
 upd();
 $('gClose').onclick=()=>$('modal').hidden=true;
 $('modal').onclick=e=>{if(e.target===$('modal'))$('modal').hidden=true};

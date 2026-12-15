@@ -65,3 +65,7 @@ body{min-height:100vh;font-family:Georgia,'Segoe UI',serif;color:#fff;background
 .c0{--b:#e0405a;--r:#ffe066}.c1{--b:#3b8ed8;--r:#fff}.c2{--b:#f4d03f;--r:#e0405a}.c3{--b:#b45fd6;--r:#ffe066}
 .ornament::before{background:#fff3a0}
 .ornament.opened span{font-size:1.9rem;line-height:1;width:auto;height:auto;padding:.15rem .3rem;background:#2c3e50;border:2px solid #7f8c8d;border-radius:8px}
+
+.tree3d{width:min(420px,94vw);height:min(520px,62vh);min-height:380px;position:relative}
+.tree3d canvas{display:block;width:100%;height:100%;cursor:grab;outline:none}
+.drag{opacity:.6;font-size:.85rem;font-family:'Segoe UI',sans-serif}
