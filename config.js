@@ -3,6 +3,7 @@ const CONFIG = {
   her: "Em yêu",                 // tên/biệt danh của người ấy
   me: "Anh",                     // tên của bạn
   together: "2024-02-14",        // ngày hai người yêu nhau (YYYY-MM-DD), để trống nếu không muốn hiện
+  theme: "rose",                 // màu cây: "rose" (hồng) hoặc "emerald" (xanh vàng)
   envelopeHint: "Có một lá thư Giáng sinh dành riêng cho em 💌",
 
   letter: [
@@ -15,7 +16,9 @@ const CONFIG = {
   memories: [
     { img: "images/1.jpg", caption: "Lần đầu mình đi chơi cùng nhau", emoji: "🌸" },
     { img: "images/2.jpg", caption: "Ngày em cười đẹp nhất", emoji: "☕" },
-    { img: "images/3.jpg", caption: "Mùa Noel đầu tiên của mình", emoji: "🎄" }
+    { img: "images/3.jpg", caption: "Mùa Noel đầu tiên của mình", emoji: "🎄" },
+    { img: "images/4.jpg", caption: "Chuyến đi mình nhớ mãi", emoji: "🌊" },
+    { img: "images/5.jpg", caption: "Ngày anh nói yêu em", emoji: "💖" }
   ],
 
   reasons: [
@@ -27,7 +30,7 @@ const CONFIG = {
 
   // 🎁 Quà treo trên cây thông (tối đa 8 món). Bấm vào quà nào thì hiện món đó.
   treeTitle: "Cây thông của mình 🎄",
-  treeHint: "Chọn một món quà để mở nhé",
+  treeHint: "Bấm vào quà hoặc ảnh trên cây · Bấm vào khoảng trống để ánh sáng toả ra",
   gifts: [
     { icon: "💌", title: "Một lá thư nhỏ",  text: "Anh viết riêng cho em: em là điều tuyệt nhất của năm nay." },
     { icon: "🎟️", title: "Phiếu hẹn hò",    text: "Một buổi tối em chọn, anh lo hết. Dùng bất cứ lúc nào!" },

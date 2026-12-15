@@ -44,12 +44,16 @@
 
 <!-- 5. Cây thông quà tặng -->
 <section id="s-tree" class="screen">
-  <h2 class="title" id="treeTitle"></h2>
-  <p class="hint" id="treeHint"></p>
-  <p class="drag">↔ Kéo để xoay cây</p>
+  <div class="aurora"></div><div class="mountains"></div>
   <div class="tree3d" id="tree"></div>
-  <p class="count" id="count"></p>
-  <button class="btn" id="toEnd" data-next="s-end" hidden>Còn một điều nữa →</button>
+  <div class="tree-ui">
+    <h2 class="title" id="treeTitle"></h2>
+    <p class="hint" id="treeHint"></p>
+    <div class="tree-bottom">
+      <p class="count" id="count"></p>
+      <button class="btn" id="toEnd" data-next="s-end" hidden>Còn một điều nữa →</button>
+    </div>
+  </div>
 </section>
 
 <div class="modal" id="modal" hidden>
@@ -58,6 +62,14 @@
     <h3 id="gTitle"></h3>
     <p id="gText"></p>
     <button class="btn" id="gClose">Đóng</button>
+  </div>
+</div>
+
+<div class="modal" id="photoModal" hidden>
+  <div class="polaroid" id="polaroid">
+    <div class="p-img" id="pImg"></div>
+    <p id="pCap"></p>
+    <button class="btn" id="pClose">Đóng</button>
   </div>
 </div>
 

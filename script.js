@@ -30,6 +30,16 @@ window.onGiftClick=i=>{
 upd();
 $('gClose').onclick=()=>$('modal').hidden=true;
 $('modal').onclick=e=>{if(e.target===$('modal'))$('modal').hidden=true};
+// Xem ảnh treo trên cây ở cỡ lớn
+window.onPhotoClick=i=>{
+  const m=C.memories[i];if(!m)return;
+  const im=document.createElement('img');im.alt='';im.src=m.img;
+  im.onerror=()=>{$('pImg').textContent=m.emoji||'💖';$('pImg').classList.add('emo')};
+  $('pImg').classList.remove('emo');$('pImg').replaceChildren(im);
+  $('pCap').textContent=m.caption;$('photoModal').hidden=false;hearts(10);
+};
+$('pClose').onclick=()=>$('photoModal').hidden=true;
+$('photoModal').onclick=e=>{if(e.target===$('photoModal'))$('photoModal').hidden=true};
 
 // Chuyển màn
 function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');scrollTo(0,0)}
