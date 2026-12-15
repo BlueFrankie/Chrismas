@@ -39,10 +39,36 @@
 <section id="s-why" class="screen">
   <h2 class="title">Vì sao anh yêu em</h2>
   <ul class="reasons" id="reasons"></ul>
-  <button class="btn" data-next="s-end">Còn một điều nữa →</button>
+  <button class="btn" data-next="s-tree">Anh có quà cho em →</button>
 </section>
 
-<!-- 5. Câu hỏi cuối -->
+<!-- 5. Cây thông quà tặng -->
+<section id="s-tree" class="screen">
+  <h2 class="title" id="treeTitle"></h2>
+  <p class="hint" id="treeHint"></p>
+  <div class="tree" id="tree">
+    <svg viewBox="0 0 300 380" class="tree-svg" aria-hidden="true">
+      <polygon points="150,20 215,130 85,130" fill="#1e8449"/>
+      <polygon points="150,80 240,210 60,210" fill="#1b7a43"/>
+      <polygon points="150,150 270,310 30,310" fill="#17683a"/>
+      <rect x="132" y="310" width="36" height="50" fill="#6e4b2a"/>
+      <text x="150" y="26" font-size="34" text-anchor="middle">⭐</text>
+    </svg>
+  </div>
+  <p class="count" id="count"></p>
+  <button class="btn" id="toEnd" data-next="s-end" hidden>Còn một điều nữa →</button>
+</section>
+
+<div class="modal" id="modal" hidden>
+  <div class="gift-box" id="giftBox">
+    <div class="g-icon" id="gIcon"></div>
+    <h3 id="gTitle"></h3>
+    <p id="gText"></p>
+    <button class="btn" id="gClose">Đóng</button>
+  </div>
+</div>
+
+<!-- 6. Câu hỏi cuối -->
 <section id="s-end" class="screen">
   <div class="paper center">
     <div class="big">🎁</div>
