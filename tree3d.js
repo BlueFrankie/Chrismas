@@ -24,6 +24,7 @@ const camera = new THREE.PerspectiveCamera(40, 1, .1, 300);
 camera.position.set(0, 4.5, 15);
 const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
 wrap.appendChild(renderer.domElement);
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; // phản chiếu cho kim loại
@@ -99,43 +100,49 @@ function radiusAt(y, withTier = true) {
 }
 // Hình một nhánh thông (thân + lá kim hai bên) vẽ bằng canvas, dùng làm "thẻ" cành
 function sprigTexture() {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 512; const x = c.getContext('2d'); x.lineCap = 'round';
-  x.strokeStyle = '#4a3320'; x.lineWidth = 5; x.beginPath(); x.moveTo(128, 512); x.lineTo(128, 18); x.stroke();
-  const greens = ['#16401f', '#1d5130', '#25603a', '#2e7342', '#3b8a4f', '#4f9f5c'];
-  for (let y = 506; y > 24; y -= 5) {
-    const t = 1 - y / 512, len = (1 - t * .72) * 120 * (.85 + Math.random() * .3);
+  const W = 384, Hh = 768, c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d'); x.lineCap = 'round';
+  const cx = W / 2;
+  x.strokeStyle = '#4a3320'; x.lineWidth = 6; x.beginPath(); x.moveTo(cx, Hh); x.lineTo(cx, 20); x.stroke();
+  const greens = ['#123a1c', '#1a4a2a', '#215a35', '#2a6c40', '#357f4a', '#46955a'];
+  for (let y = Hh - 4; y > 26; y -= 3.6) {
+    const t = 1 - y / Hh, len = (1 - t * .7) * 178 * (.8 + Math.random() * .4);
     for (const side of [-1, 1]) {
-      const ang = .5 + Math.random() * .3, ex = 128 + side * Math.sin(ang) * len, ey = y - Math.cos(ang) * len * .5;
-      x.strokeStyle = greens[(Math.random() * greens.length) | 0]; x.lineWidth = 2.2 + Math.random() * 1.2;
-      x.beginPath(); x.moveTo(128, y); x.quadraticCurveTo(128 + side * len * .55, y - len * .08, ex, ey); x.stroke();
-      if (Math.random() < .25) { x.strokeStyle = '#8fc98a'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(ex - side * 6, ey + 2); x.lineTo(ex, ey); x.stroke(); }
+      const ang = .42 + Math.random() * .4, ex = cx + side * Math.sin(ang) * len, ey = y - Math.cos(ang) * len * .5;
+      x.strokeStyle = greens[(Math.random() * greens.length) | 0]; x.lineWidth = 2 + Math.random() * 1.6;
+      x.beginPath(); x.moveTo(cx, y); x.quadraticCurveTo(cx + side * len * .55, y - len * .06, ex, ey); x.stroke();
+      if (Math.random() < .3) { x.strokeStyle = '#9ccf8f'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(ex - side * 8, ey + 3); x.lineTo(ex, ey); x.stroke(); }
     }
   }
+  // tối ở gốc cành (gần thân), sáng dần ra ngọn: tạo cảm giác chiều sâu
+  x.globalCompositeOperation = 'source-atop';
+  const g = x.createLinearGradient(0, Hh, 0, 0); g.addColorStop(0, 'rgba(0,12,4,.75)'); g.addColorStop(.45, 'rgba(0,12,4,.25)'); g.addColorStop(1, 'rgba(255,255,220,.08)');
+  x.fillStyle = g; x.fillRect(0, 0, W, Hh);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 const foliage = new THREE.Group(); tree.add(foliage);
 const coreMat = new THREE.MeshStandardMaterial({color: 0x0b2a16, roughness: 1, flatShading: true});
 for (let i = 0; i < TIERS; i++) {
   const tb = i / TIERS, yb = TREE_BOTTOM + (H - TREE_BOTTOM) * tb, h = (H - TREE_BOTTOM) / TIERS * 1.7, r = radiusAt(yb + .05, false) * .5 + .1;
-  const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 14, 1), coreMat); cone.position.y = yb + h / 2 - .2; foliage.add(cone);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 14, 1), coreMat); cone.receiveShadow = true; cone.position.y = yb + h / 2 - .2; foliage.add(cone);
 }
-const NS = 2400, sprigGeo = new THREE.PlaneGeometry(1, 1); sprigGeo.translate(0, .5, 0);
+const NS = 3400, sprigGeo = new THREE.PlaneGeometry(1, 1, 1, 8); sprigGeo.translate(0, .5, 0);
+{ const ps = sprigGeo.attributes.position; for (let i = 0; i < ps.count; i++) { const t = ps.getY(i); ps.setZ(i, -.3 * t * t); } sprigGeo.computeVertexNormals(); } // cành cong rủ xuống
 const sprigs = new THREE.InstancedMesh(sprigGeo, new THREE.MeshStandardMaterial({map: sprigTexture(), alphaTest: .45, side: THREE.DoubleSide, roughness: .85, metalness: 0, envMapIntensity: .25}), NS);
 {
   const up = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3(), z = new THREE.Vector3(), xv = new THREE.Vector3(), m = new THREE.Matrix4(), qq = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), col = new THREE.Color();
   for (let i = 0; i < NS; i++) {
-    const y0 = TREE_BOTTOM + .1 + (H - TREE_BOTTOM - .35) * (1 - Math.pow(Math.random(), .75)), a = Math.random() * 6.2832;
+    const y0 = TREE_BOTTOM + .55 + (H - TREE_BOTTOM - .8) * (1 - Math.pow(Math.random(), .75)), a = Math.random() * 6.2832;
     const L = Math.max(.4, radiusAt(y0) * rnd(.75, 1.1) + .2);
-    const pitch = Math.min(rnd(.18, .55), Math.asin(Math.min(1, Math.max(0, (y0 - .95) / L))));
+    const pitch = Math.min(rnd(.18, .55), Math.asin(Math.min(1, Math.max(0, (y0 - 1.0 - .22 * L) / L))));
     d.set(Math.cos(a) * Math.cos(pitch), -Math.sin(pitch), Math.sin(a) * Math.cos(pitch));
     z.copy(up).addScaledVector(d, -up.dot(d)).normalize();
-    const roll = rnd(-1.4, 1.4); z.applyAxisAngle(d, roll); xv.crossVectors(d, z).normalize();
-    m.makeBasis(xv, d, z); qq.setFromRotationMatrix(m); p.set(0, y0, 0); s.set(L * rnd(.55, .8), L, 1);
+    const roll = Math.random() < .65 ? rnd(-.5, .5) : rnd(-1.5, 1.5); z.applyAxisAngle(d, roll); xv.crossVectors(d, z).normalize();
+    m.makeBasis(xv, d, z); qq.setFromRotationMatrix(m); p.set(0, y0, 0); s.set(L * rnd(.55, .8), L, L * .9);
     m.compose(p, qq, s); sprigs.setMatrixAt(i, m);
     sprigs.setColorAt(i, col.setRGB(rnd(.28, .5), rnd(.5, .85), rnd(.3, .52)));
   }
 }
-sprigs.frustumCulled = false; foliage.add(sprigs);
+sprigs.frustumCulled = false; sprigs.castShadow = true; sprigs.receiveShadow = true; foliage.add(sprigs);
 
 // Đế vàng (kiểu chậu loe) + thân cây
 const gold = new THREE.MeshStandardMaterial({color: 0xd9ad4f, metalness: 1, roughness: .28});
@@ -172,7 +179,7 @@ const caps = new THREE.InstancedMesh(new THREE.CylinderGeometry(.2, .24, .3, 12)
     p.y += sz * 1.02; s.setScalar(sz); m.compose(p, cq, s); caps.setMatrixAt(i, m);
   }
 }
-balls.forEach(b => { b.frustumCulled = false; tree.add(b); }); caps.frustumCulled = false; tree.add(caps);
+balls.forEach(b => { b.frustumCulled = false; b.castShadow = true; tree.add(b); }); caps.frustumCulled = false; tree.add(caps);
 
 // Ngôi sao vàng kim loại trên đỉnh
 const sh = new THREE.Shape();
@@ -183,7 +190,19 @@ const topStar = halo(starTex, C(T.glow), 2.0, .8); topStar.position.y = H + .1; 
 
 // Ánh sáng nền
 scene.add(new THREE.HemisphereLight(0xcfe3ff, 0x2a1a22, .55));
-const sunL = new THREE.DirectionalLight(0xfff0e0, 1.3); sunL.position.set(4, 7, 8); scene.add(sunL);
+const sunL = new THREE.DirectionalLight(0xfff0e0, 1.6); sunL.position.set(4, 9, 6); sunL.castShadow = true;
+sunL.shadow.mapSize.set(1024, 1024); Object.assign(sunL.shadow.camera, {left: -5.5, right: 5.5, top: 9, bottom: -2, near: .5, far: 28}); sunL.shadow.bias = -.0008; sunL.shadow.normalBias = .03; scene.add(sunL);
+const rim = new THREE.DirectionalLight(0x7fb0ff, .9); rim.position.set(-6, 5, -7); scene.add(rim);
+// nền tuyết nhận bóng của cây
+{
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  const g = x.createRadialGradient(128, 128, 10, 128, 128, 128); g.addColorStop(0, 'rgba(170,190,220,.9)'); g.addColorStop(.55, 'rgba(120,140,175,.55)'); g.addColorStop(1, 'rgba(60,80,120,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+  const snow = new THREE.Mesh(new THREE.CircleGeometry(5.6, 64), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false}));
+  snow.rotation.x = -Math.PI / 2; snow.position.y = .005; scene.add(snow);
+  const shadowPlane = new THREE.Mesh(new THREE.CircleGeometry(5.6, 48), new THREE.ShadowMaterial({opacity: .55}));
+  shadowPlane.rotation.x = -Math.PI / 2; shadowPlane.position.y = .02; shadowPlane.receiveShadow = true; scene.add(shadowPlane);
+}
 const warmL = new THREE.PointLight(C(T.glow), 14, 14); warmL.position.set(0, 4, 5); scene.add(warmL);
 
 // Đế cây: vòng sáng, bụi sáng, vòng hộp quà trang trí
