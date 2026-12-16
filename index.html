@@ -45,7 +45,12 @@
 <!-- 5. Cây thông quà tặng -->
 <section id="s-tree" class="screen">
   <div class="aurora"></div><div class="mountains"></div>
-  <div class="tree3d" id="tree"></div>
+  <div class="stage" id="tree">
+    <div class="tree-glow"></div>
+    <img class="tree-img" src="images/tree.webp" alt="Cây thông Noel" draggable="false">
+    <div class="sparkles" id="sparkles"></div>
+    <div class="hangers" id="hangers"></div>
+  </div>
   <div class="tree-ui">
     <h2 class="title" id="treeTitle"></h2>
     <p class="hint" id="treeHint"></p>
@@ -86,9 +91,7 @@
   </div>
 </section>
 
-<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 <script src="config.js"></script>
 <script src="script.js"></script>
-<script type="module" src="tree3d.js"></script>
 </body>
 </html>
