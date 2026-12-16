@@ -25,7 +25,7 @@ camera.position.set(0, 4.5, 15);
 const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 wrap.appendChild(renderer.domElement);
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; // phản chiếu cho kim loại
 
@@ -103,24 +103,24 @@ function sprigTexture() {
   const W = 384, Hh = 768, c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d'); x.lineCap = 'round';
   const cx = W / 2;
   x.strokeStyle = '#4a3320'; x.lineWidth = 6; x.beginPath(); x.moveTo(cx, Hh); x.lineTo(cx, 20); x.stroke();
-  const greens = ['#123a1c', '#1a4a2a', '#215a35', '#2a6c40', '#357f4a', '#46955a'];
+  const greens = ['#1a3a2c', '#234636', '#2c5442', '#376250', '#467561', '#58896f'];
   for (let y = Hh - 4; y > 26; y -= 3.6) {
     const t = 1 - y / Hh, len = (1 - t * .7) * 178 * (.8 + Math.random() * .4);
     for (const side of [-1, 1]) {
       const ang = .42 + Math.random() * .4, ex = cx + side * Math.sin(ang) * len, ey = y - Math.cos(ang) * len * .5;
       x.strokeStyle = greens[(Math.random() * greens.length) | 0]; x.lineWidth = 2 + Math.random() * 1.6;
       x.beginPath(); x.moveTo(cx, y); x.quadraticCurveTo(cx + side * len * .55, y - len * .06, ex, ey); x.stroke();
-      if (Math.random() < .3) { x.strokeStyle = '#9ccf8f'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(ex - side * 8, ey + 3); x.lineTo(ex, ey); x.stroke(); }
+      if (Math.random() < .3) { x.strokeStyle = '#b9cdbd'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(ex - side * 8, ey + 3); x.lineTo(ex, ey); x.stroke(); }
     }
   }
   // tối ở gốc cành (gần thân), sáng dần ra ngọn: tạo cảm giác chiều sâu
   x.globalCompositeOperation = 'source-atop';
-  const g = x.createLinearGradient(0, Hh, 0, 0); g.addColorStop(0, 'rgba(0,12,4,.75)'); g.addColorStop(.45, 'rgba(0,12,4,.25)'); g.addColorStop(1, 'rgba(255,255,220,.08)');
+  const g = x.createLinearGradient(0, Hh, 0, 0); g.addColorStop(0, 'rgba(2,12,10,.72)'); g.addColorStop(.45, 'rgba(2,12,10,.22)'); g.addColorStop(1, 'rgba(210,230,220,.06)');
   x.fillStyle = g; x.fillRect(0, 0, W, Hh);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 const foliage = new THREE.Group(); tree.add(foliage);
-const coreMat = new THREE.MeshStandardMaterial({color: 0x0b2a16, roughness: 1, flatShading: true});
+const coreMat = new THREE.MeshStandardMaterial({color: 0x0f2620, roughness: 1, flatShading: true});
 for (let i = 0; i < TIERS; i++) {
   const tb = i / TIERS, yb = TREE_BOTTOM + (H - TREE_BOTTOM) * tb, h = (H - TREE_BOTTOM) / TIERS * 1.7, r = radiusAt(yb + .05, false) * .5 + .1;
   const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 14, 1), coreMat); cone.receiveShadow = true; cone.position.y = yb + h / 2 - .2; foliage.add(cone);
@@ -139,13 +139,13 @@ const sprigs = new THREE.InstancedMesh(sprigGeo, new THREE.MeshStandardMaterial(
     const roll = Math.random() < .65 ? rnd(-.5, .5) : rnd(-1.5, 1.5); z.applyAxisAngle(d, roll); xv.crossVectors(d, z).normalize();
     m.makeBasis(xv, d, z); qq.setFromRotationMatrix(m); p.set(0, y0, 0); s.set(L * rnd(.55, .8), L, L * .9);
     m.compose(p, qq, s); sprigs.setMatrixAt(i, m);
-    sprigs.setColorAt(i, col.setRGB(rnd(.28, .5), rnd(.5, .85), rnd(.3, .52)));
+    sprigs.setColorAt(i, (() => { const v = rnd(.34, .62); return col.setRGB(v * rnd(.85, 1), v, v * rnd(.9, 1.05)); })());
   }
 }
 sprigs.frustumCulled = false; sprigs.castShadow = true; sprigs.receiveShadow = true; foliage.add(sprigs);
 
 // Đế vàng (kiểu chậu loe) + thân cây
-const gold = new THREE.MeshStandardMaterial({color: 0xd9ad4f, metalness: 1, roughness: .28});
+const gold = new THREE.MeshStandardMaterial({color: 0xc9a14a, metalness: 1, roughness: .28});
 const pot = new THREE.Mesh(new THREE.LatheGeometry([[.0, 0], [1.05, 0], [1.05, .06], [.9, .2], [.7, .5], [.55, .8], [.5, .98], [.0, .98]].map(([r, y]) => new THREE.Vector2(r, y)), 36), gold);
 tree.add(pot);
 
@@ -166,7 +166,7 @@ function baubleTexture(base, l1, l2) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return t;
 }
 const ballGeo = new THREE.SphereGeometry(1, 32, 24);
-const redTex = baubleTexture('#b3122a', '#f2cc72', '#ffe9a8'), goldTex = baubleTexture('#d9a441', '#a3231f', '#fff0b0');
+const redTex = baubleTexture('#9a0f1e', '#e6c176', '#f7dd9a'), goldTex = baubleTexture('#cfa24f', '#9c1b24', '#f3e0a4');
 const NBALL = 44, balls = [new THREE.InstancedMesh(ballGeo, new THREE.MeshStandardMaterial({map: redTex, metalness: .85, roughness: .16, envMapIntensity: 1.5}), NBALL / 2),
   new THREE.InstancedMesh(ballGeo, new THREE.MeshStandardMaterial({map: goldTex, metalness: .9, roughness: .2, envMapIntensity: 1.5}), NBALL / 2)];
 const caps = new THREE.InstancedMesh(new THREE.CylinderGeometry(.2, .24, .3, 12), gold, NBALL);
