@@ -106,14 +106,27 @@ tree.add(makePoints(26000, (o) => {
   else { o.c = tmp.copy(C(T.leaf[0])).lerp(C(T.leaf[1]), Math.random() * (.3 + .6 * (y / H))).multiplyScalar(rnd(.6, 1)); o.s = rnd(.045, .09); }
 }));
 
-// Thân cây đặc (các tầng nón) để dáng cây thông luôn rõ ràng
+// Thân cây: lõi tối + hàng trăm cành thông rủ xuống (không còn là các khối nón nhẵn)
 const solid = new THREE.Group();
-const leafMat = new THREE.MeshStandardMaterial({color: C(T.leaf[0]).lerp(C(T.leaf[1]), .35), emissive: C(T.leaf[0]), emissiveIntensity: .35, roughness: .9, flatShading: true});
+const coreMat = new THREE.MeshStandardMaterial({color: C(T.leaf[0]).multiplyScalar(.45), roughness: 1, flatShading: true});
 for (let i = 0; i < TIERS; i++) {
-  const yb = H * (1 - (i + 1) / TIERS) + .35, r = radiusAt(yb + .02, false) * .74 + .12, h = H / TIERS * 1.45;
-  const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 24, 1), leafMat); cone.position.y = yb + h / 2 - .1; cone.rotation.y = i * .6; solid.add(cone);
+  const yb = H * (1 - (i + 1) / TIERS) + .35, r = radiusAt(yb + .02, false) * .5 + .1, h = H / TIERS * 1.45;
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 14, 1), coreMat); cone.position.y = yb + h / 2 - .1; solid.add(cone);
 }
-const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.3, .45, .9, 12), new THREE.MeshStandardMaterial({color: 0x5a3a22, roughness: .9})); trunk.position.y = .3; solid.add(trunk);
+const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.28, .45, 1.2, 12), new THREE.MeshStandardMaterial({color: 0x4a2f1c, roughness: .95})); trunk.position.y = .45; solid.add(trunk);
+const NF = 1100, frondGeo = new THREE.ConeGeometry(.16, 1, 5, 1);
+frondGeo.translate(0, .5, 0); // gốc cành ở gốc toạ độ, đầu cành hướng +Y
+const fronds = new THREE.InstancedMesh(frondGeo, new THREE.MeshStandardMaterial({roughness: .92, metalness: 0, flatShading: true, emissive: C(T.leaf[0]), emissiveIntensity: .25}), NF);
+const up = new THREE.Vector3(0, 1, 0), fq = new THREE.Quaternion(), fd = new THREE.Vector3(), fm = new THREE.Matrix4(), fp = new THREE.Vector3(), fs = new THREE.Vector3(), fc = new THREE.Color();
+for (let i = 0; i < NF; i++) {
+  const y0 = rnd(.8, H - .35), a = Math.random() * 6.2832, pitch = rnd(.28, .55);
+  const len = Math.max(.35, radiusAt(y0) * rnd(.82, 1.08) + .15);
+  fd.set(Math.cos(a) * Math.cos(pitch), -Math.sin(pitch), Math.sin(a) * Math.cos(pitch));
+  fq.setFromUnitVectors(up, fd); fp.set(0, y0, 0); fs.set(1 + rnd(-.2, .4), len, rnd(.25, .5));
+  fm.compose(fp, fq, fs); fronds.setMatrixAt(i, fm);
+  fronds.setColorAt(i, fc.copy(C(T.leaf[0])).lerp(C(T.leaf[1]), Math.random() * (.25 + .5 * (y0 / H))).multiplyScalar(rnd(.7, 1.15)));
+}
+fronds.frustumCulled = false; solid.add(fronds);
 tree.add(solid);
 
 // Dây sáng mảnh xoắn quanh cây
@@ -140,7 +153,7 @@ const NB = 80, bGeo = new THREE.SphereGeometry(1, 18, 14);
 const baubles = new THREE.InstancedMesh(bGeo, new THREE.MeshStandardMaterial({roughness: .22, metalness: .35}), NB);
 const bData = []; const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pv = new THREE.Vector3();
 for (let i = 0; i < NB; i++) {
-  const y = rnd(.6, H - .9), a = Math.random() * 6.2832, r = Math.max(radiusAt(y), radiusAt(y, false) * .8) + .12, s = rnd(.07, .14);
+  const y = rnd(.6, H - .9), a = Math.random() * 6.2832, r = Math.max(radiusAt(y), radiusAt(y, false) * .8) + .22, s = rnd(.07, .14);
   const d = {p: new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r), s, d: new THREE.Vector3(rnd(-1, 1), rnd(-.3, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(2, 6)), ph: Math.random() * 6};
   bData.push(d); baubles.setColorAt(i, C(T.baubles[i % T.baubles.length]));
 }
