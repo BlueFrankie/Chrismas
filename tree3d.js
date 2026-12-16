@@ -255,9 +255,13 @@ function makePhoto(m, i) {
   return g;
 }
 const order = []; for (let k = 0; k < Math.max(gifts.length, mems.length); k++) { if (k < mems.length) order.push(['photo', k]); if (k < gifts.length) order.push(['gift', k]); }
+const N = order.length, gcd = (a, b) => b ? gcd(b, a % b) : a;
+let stepL = Math.max(1, Math.round(N * .38)); while (gcd(stepL, N) !== 1) stepL++;
 order.forEach(([kind, i], k) => {
   const g = kind === 'gift' ? makeGift(gifts[i], i) : makePhoto(mems[i], i);
-  const y = 1.9 + ((k * .618) % 1) * (H - 2.9), a = k * 2.399963 + .4, r = radiusAt(y) * .95 + .4;
+  // góc chia đều quanh cây; độ cao so le để hai món cạnh nhau không chồng lên nhau
+  const level = (k * stepL) % N / Math.max(1, N - 1);
+  const y = 2.3 + level * (H - 2.7), a = (k / N) * 6.2832 + .4, r = radiusAt(y) * .95 + .6;
   g.position.set(Math.cos(a) * r, y, Math.sin(a) * r); g.rotation.y = -a + Math.PI / 2;
   g.userData.base = g.position.clone(); g.userData.dir = new THREE.Vector3(Math.cos(a), rnd(-.2, .5), Math.sin(a)).multiplyScalar(rnd(1.2, 2.2)); g.userData.ph = k;
   tree.add(g); hung.push(g); clickables.push(g);
