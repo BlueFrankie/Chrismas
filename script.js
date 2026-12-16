@@ -17,51 +17,30 @@ $('reasons').innerHTML=C.reasons.map((r,i)=>`<li style="animation-delay:${i*.6}s
 $('question').textContent=C.finalQuestion;
 $('yes').textContent=C.yesText;$('no').textContent=C.noText;
 
-// Màn cây thông quà tặng
+// Cây thông 3D quà tặng (cảnh dựng trong tree3d.js)
 $('treeTitle').textContent=C.treeTitle;$('treeHint').textContent=C.treeHint;
 const openedSet=new Set();
 const upd=()=>{$('count').textContent=`Đã mở ${openedSet.size}/${C.gifts.length} món quà`;if(openedSet.size===C.gifts.length)$('toEnd').hidden=false};
 window.onGiftClick=i=>{
   const g=C.gifts[i];if(!g)return;
   $('gIcon').textContent=g.icon;$('gTitle').textContent=g.title;$('gText').textContent=g.text;
-  $('modal').hidden=false;hearts(12);
-  if(!openedSet.has(i)){openedSet.add(i);markOpened(i);upd()}
+  $('modal').hidden=false;openedAt=performance.now();hearts(12);
+  if(!openedSet.has(i)){openedSet.add(i);window.Tree3D&&Tree3D.markOpened(i);upd()}
 };
 upd();
 $('gClose').onclick=()=>$('modal').hidden=true;
-$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').hidden=true};
+let openedAt=0;const justOpened=()=>performance.now()-openedAt<450; // bỏ qua cú click ảo ngay sau khi chạm mở
+$('modal').onclick=e=>{if(e.target===$('modal')&&!justOpened())$('modal').hidden=true};
 // Xem ảnh treo trên cây ở cỡ lớn
 window.onPhotoClick=i=>{
   const m=C.memories[i];if(!m)return;
   const im=document.createElement('img');im.alt='';im.src=m.img;
   im.onerror=()=>{$('pImg').textContent=m.emoji||'💖';$('pImg').classList.add('emo')};
   $('pImg').classList.remove('emo');$('pImg').replaceChildren(im);
-  $('pCap').textContent=m.caption;$('photoModal').hidden=false;hearts(10);
+  $('pCap').textContent=m.caption;$('photoModal').hidden=false;openedAt=performance.now();hearts(10);
 };
 $('pClose').onclick=()=>$('photoModal').hidden=true;
-$('photoModal').onclick=e=>{if(e.target===$('photoModal'))$('photoModal').hidden=true};
-
-// Treo quà + ảnh lên cây (ảnh cây là hình phẳng, các món đặt theo % trên ảnh)
-const hangers=$('hangers'),mems=C.memories||[];
-const order=[];for(let k=0;k<Math.max(C.gifts.length,mems.length);k++){if(k<mems.length)order.push(['photo',k]);if(k<C.gifts.length)order.push(['gift',k])}
-const N=order.length,gcd=(a,b)=>b?gcd(b,a%b):a;
-let stepL=Math.max(1,Math.round(N*.38));while(gcd(stepL,N)!==1)stepL++;
-const halfW=y=>13+(y-20)/60*25; // nửa bề rộng tán cây (%) theo độ cao
-function markOpened(i){const el=hangers.querySelector(`[data-kind=gift][data-i="${i}"]`);if(el){el.classList.add('opened');el.querySelector('.gbox').textContent=C.gifts[i].icon}}
-order.forEach(([kind,i],k)=>{
-  const rank=(k*stepL)%N, level=rank/Math.max(1,N-1);
-  const y=21+level*52, side=rank%2?-1:1, frac=.22+.6*((rank*.618)%1), x=52+side*halfW(y)*frac;
-  const b=document.createElement('button');b.className='hang '+kind;b.dataset.kind=kind;b.dataset.i=i;
-  b.style.left=x+'%';b.style.top=y+'%';b.style.animationDelay=(-k*.7)+'s';
-  if(kind==='gift'){b.innerHTML='<span class="gbox c'+(i%2)+'"></span>';b.setAttribute('aria-label','Mở quà '+(i+1));b.onclick=()=>window.onGiftClick(i)}
-  else{const m=mems[i];b.innerHTML='<span class="pol"><span class="pimg"></span></span>';const pi=b.querySelector('.pimg');
-    const im=new Image();im.alt='';im.onload=()=>{pi.textContent='';pi.appendChild(im)};im.src=m.img;pi.textContent=m.emoji||'💖';
-    b.setAttribute('aria-label','Xem ảnh: '+m.caption);b.onclick=()=>window.onPhotoClick(i)}
-  hangers.appendChild(b);
-});
-// Lấp lánh trên cây
-const sp=$('sparkles');for(let n=0;n<26;n++){const y=12+Math.random()*70,w=halfW(Math.max(20,y))*(y<20?.4:1),x=52+(Math.random()*2-1)*w*.9;
-  const s=document.createElement('i');s.style.left=x+'%';s.style.top=y+'%';s.style.animationDelay=(-Math.random()*4)+'s';s.style.animationDuration=(2.2+Math.random()*2.5)+'s';sp.appendChild(s)}
+$('photoModal').onclick=e=>{if(e.target===$('photoModal')&&!justOpened())$('photoModal').hidden=true};
 
 // Chuyển màn
 function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');scrollTo(0,0)}
