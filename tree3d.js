@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/meshopt_decoder.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 // 🎄 Cây thông 3D: cành lá kim + quả cầu kim loại + sao + vòng quà + quà treo (bấm để mở)
@@ -92,101 +94,30 @@ const scatterDir = (o, k = 1) => o.d.set(rnd(-1, 1), rnd(-.5, 1), rnd(-1, 1)).no
 
 const tree = new THREE.Group(); scene.add(tree);
 const tmp = new THREE.Color();
-// ===== Cây thông 3D: cành lá kim + quả cầu kim loại + sao + đế vàng =====
-const TIERS = 7, TREE_BOTTOM = .95;
-function radiusAt(y, withTier = true) {
-  if (y >= H) return 0; const t = Math.max(0, (y - TREE_BOTTOM) / (H - TREE_BOTTOM));
-  let r = R * Math.pow(1 - t, .92); if (withTier) { const f = ((1 - t) * TIERS) % 1; r *= .74 + .26 * f; } return r;
-}
-// Hình một nhánh thông (thân + lá kim hai bên) vẽ bằng canvas, dùng làm "thẻ" cành
-function sprigTexture() {
-  const W = 384, Hh = 768, c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d'); x.lineCap = 'round';
-  const cx = W / 2;
-  x.strokeStyle = '#4a3320'; x.lineWidth = 6; x.beginPath(); x.moveTo(cx, Hh); x.lineTo(cx, 20); x.stroke();
-  const greens = ['#1a3a2c', '#234636', '#2c5442', '#376250', '#467561', '#58896f'];
-  for (let y = Hh - 4; y > 26; y -= 3.6) {
-    const t = 1 - y / Hh, len = (1 - t * .7) * 178 * (.8 + Math.random() * .4);
-    for (const side of [-1, 1]) {
-      const ang = .42 + Math.random() * .4, ex = cx + side * Math.sin(ang) * len, ey = y - Math.cos(ang) * len * .5;
-      x.strokeStyle = greens[(Math.random() * greens.length) | 0]; x.lineWidth = 2 + Math.random() * 1.6;
-      x.beginPath(); x.moveTo(cx, y); x.quadraticCurveTo(cx + side * len * .55, y - len * .06, ex, ey); x.stroke();
-      if (Math.random() < .3) { x.strokeStyle = '#b9cdbd'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(ex - side * 8, ey + 3); x.lineTo(ex, ey); x.stroke(); }
-    }
-  }
-  // tối ở gốc cành (gần thân), sáng dần ra ngọn: tạo cảm giác chiều sâu
-  x.globalCompositeOperation = 'source-atop';
-  const g = x.createLinearGradient(0, Hh, 0, 0); g.addColorStop(0, 'rgba(2,12,10,.72)'); g.addColorStop(.45, 'rgba(2,12,10,.22)'); g.addColorStop(1, 'rgba(210,230,220,.06)');
-  x.fillStyle = g; x.fillRect(0, 0, W, Hh);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
-}
-const foliage = new THREE.Group(); tree.add(foliage);
-const coreMat = new THREE.MeshStandardMaterial({color: 0x0f2620, roughness: 1, flatShading: true});
-for (let i = 0; i < TIERS; i++) {
-  const tb = i / TIERS, yb = TREE_BOTTOM + (H - TREE_BOTTOM) * tb, h = (H - TREE_BOTTOM) / TIERS * 1.7, r = radiusAt(yb + .05, false) * .5 + .1;
-  const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 14, 1), coreMat); cone.receiveShadow = true; cone.position.y = yb + h / 2 - .2; foliage.add(cone);
-}
-const NS = 3400, sprigGeo = new THREE.PlaneGeometry(1, 1, 1, 8); sprigGeo.translate(0, .5, 0);
-{ const ps = sprigGeo.attributes.position; for (let i = 0; i < ps.count; i++) { const t = ps.getY(i); ps.setZ(i, -.3 * t * t); } sprigGeo.computeVertexNormals(); } // cành cong rủ xuống
-const sprigs = new THREE.InstancedMesh(sprigGeo, new THREE.MeshStandardMaterial({map: sprigTexture(), alphaTest: .45, side: THREE.DoubleSide, roughness: .85, metalness: 0, envMapIntensity: .25}), NS);
-{
-  const up = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3(), z = new THREE.Vector3(), xv = new THREE.Vector3(), m = new THREE.Matrix4(), qq = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), col = new THREE.Color();
-  for (let i = 0; i < NS; i++) {
-    const y0 = TREE_BOTTOM + .55 + (H - TREE_BOTTOM - .8) * (1 - Math.pow(Math.random(), .75)), a = Math.random() * 6.2832;
-    const L = Math.max(.4, radiusAt(y0) * rnd(.75, 1.1) + .2);
-    const pitch = Math.min(rnd(.18, .55), Math.asin(Math.min(1, Math.max(0, (y0 - 1.0 - .22 * L) / L))));
-    d.set(Math.cos(a) * Math.cos(pitch), -Math.sin(pitch), Math.sin(a) * Math.cos(pitch));
-    z.copy(up).addScaledVector(d, -up.dot(d)).normalize();
-    const roll = Math.random() < .65 ? rnd(-.5, .5) : rnd(-1.5, 1.5); z.applyAxisAngle(d, roll); xv.crossVectors(d, z).normalize();
-    m.makeBasis(xv, d, z); qq.setFromRotationMatrix(m); p.set(0, y0, 0); s.set(L * rnd(.55, .8), L, L * .9);
-    m.compose(p, qq, s); sprigs.setMatrixAt(i, m);
-    sprigs.setColorAt(i, (() => { const v = rnd(.34, .62); return col.setRGB(v * rnd(.85, 1), v, v * rnd(.9, 1.05)); })());
-  }
-}
-sprigs.frustumCulled = false; sprigs.castShadow = true; sprigs.receiveShadow = true; foliage.add(sprigs);
-
-// Đế vàng (kiểu chậu loe) + thân cây
-const gold = new THREE.MeshStandardMaterial({color: 0xc9a14a, metalness: 1, roughness: .28});
-const pot = new THREE.Mesh(new THREE.LatheGeometry([[.0, 0], [1.05, 0], [1.05, .06], [.9, .2], [.7, .5], [.55, .8], [.5, .98], [.0, .98]].map(([r, y]) => new THREE.Vector2(r, y)), 36), gold);
-tree.add(pot);
-
-// Đèn dây nhỏ xoắn quanh cây (lấp lánh)
-const fairy = T.lights.map(C);
-tree.add(makePoints(320, (o, i) => {
-  const u = i / 320, y = 1.3 + u * (H - 2.2), a = u * 10 * Math.PI * 2 + rnd(-.05, .05), r = radiusAt(y) + .12;
-  o.p.set(Math.cos(a) * r, y, Math.sin(a) * r); o.c = tmp.copy(fairy[i % fairy.length]); o.s = rnd(.06, .1);
-}));
-
-// Quả cầu kim loại bóng (đỏ + vàng, có hoa văn) và nắp vàng
-function baubleTexture(base, l1, l2) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
-  x.fillStyle = base; x.fillRect(0, 0, 512, 256); x.lineCap = 'round';
-  for (let k = 0; k < 9; k++) { x.strokeStyle = k % 2 ? l1 : l2; x.lineWidth = 3 + Math.random() * 3; x.beginPath();
-    for (let u = 0; u <= 512; u += 8) { const yy = 40 + k * 22 + Math.sin(u / 30 + k) * 14; u ? x.lineTo(u, yy) : x.moveTo(u, yy); } x.stroke(); }
-  for (let k = 0; k < 40; k++) { x.fillStyle = l1; x.beginPath(); x.arc(Math.random() * 512, Math.random() * 256, 2 + Math.random() * 3, 0, 7); x.fill(); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return t;
-}
-const ballGeo = new THREE.SphereGeometry(1, 32, 24);
-const redTex = baubleTexture('#9a0f1e', '#e6c176', '#f7dd9a'), goldTex = baubleTexture('#cfa24f', '#9c1b24', '#f3e0a4');
-const NBALL = 44, balls = [new THREE.InstancedMesh(ballGeo, new THREE.MeshStandardMaterial({map: redTex, metalness: .85, roughness: .16, envMapIntensity: 1.5}), NBALL / 2),
-  new THREE.InstancedMesh(ballGeo, new THREE.MeshStandardMaterial({map: goldTex, metalness: .9, roughness: .2, envMapIntensity: 1.5}), NBALL / 2)];
-const caps = new THREE.InstancedMesh(new THREE.CylinderGeometry(.2, .24, .3, 12), gold, NBALL);
-{
-  const m = new THREE.Matrix4(), qq = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3(), cq = new THREE.Quaternion();
-  for (let i = 0; i < NBALL; i++) {
-    const y = rnd(1.3, H - 1.1), a = Math.random() * 6.2832, r = radiusAt(y) * .98 + .2, sz = rnd(.15, .3);
-    p.set(Math.cos(a) * r, y, Math.sin(a) * r); e.set(rnd(0, 6), rnd(0, 6), rnd(0, 6)); qq.setFromEuler(e); s.setScalar(sz);
-    m.compose(p, qq, s); balls[i % 2].setMatrixAt(i >> 1, m);
-    p.y += sz * 1.02; s.setScalar(sz); m.compose(p, cq, s); caps.setMatrixAt(i, m);
-  }
-}
-balls.forEach(b => { b.frustumCulled = false; b.castShadow = true; tree.add(b); }); caps.frustumCulled = false; tree.add(caps);
-
-// Ngôi sao vàng kim loại trên đỉnh
-const sh = new THREE.Shape();
-for (let i = 0; i < 10; i++) { const rr = i % 2 ? .24 : .55, a = Math.PI / 2 + i * Math.PI / 5; i ? sh.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : sh.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
-const star = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth: .16, bevelEnabled: true, bevelSize: .04, bevelThickness: .05, bevelSegments: 2}), new THREE.MeshStandardMaterial({color: 0xffd45a, metalness: 1, roughness: .22, emissive: 0x6b4500, emissiveIntensity: .6}));
-star.position.set(0, H + .1, -.08); tree.add(star);
-const topStar = halo(starTex, C(T.glow), 2.0, .8); topStar.position.y = H + .1; tree.add(topStar);
+// ===== Cây thông: mô hình 3D (.glb) =====
+let radiusAt = y => R * Math.max(0, 1 - y / H); // bán kính tán cây theo độ cao (sẽ đo lại từ mô hình sau khi tải)
+let modelReady = false;
+new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('assets/christmas-tree.glb', gltf => {
+  const model = gltf.scene;
+  let box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3());
+  model.scale.multiplyScalar(H / size.y); model.updateMatrixWorld(true);
+  box.setFromObject(model); model.position.y -= box.min.y; model.updateMatrixWorld(true);
+  // lấy toạ độ đỉnh trong hệ thế giới
+  const pts = []; const v = new THREE.Vector3();
+  model.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; o.frustumCulled = false;
+    const pa = o.geometry.attributes.position; for (let i = 0; i < pa.count; i += 2) pts.push(v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld).clone()); });
+  // căn thân cây vào trục giữa (dựa vào tâm của phần giữa cây)
+  let cx = 0, cz = 0, n = 0; for (const p of pts) if (p.y > H * .4 && p.y < H * .75) { cx += p.x; cz += p.z; n++; }
+  if (n) { model.position.x -= cx / n; model.position.z -= cz / n; for (const p of pts) { p.x -= cx / n; p.z -= cz / n; } }
+  // đo hình dáng tán: bán kính (phân vị 92%) theo từng dải độ cao
+  const bins = 48, arr = Array.from({length: bins}, () => []);
+  for (const p of pts) { const b = Math.min(bins - 1, Math.max(0, Math.floor(p.y / H * bins))); arr[b].push(Math.hypot(p.x, p.z)); }
+  const prof = arr.map(a => { if (a.length < 8) return 0; a.sort((x, y) => x - y); return a[Math.floor(a.length * .92)]; });
+  for (let i = prof.length - 2; i >= 0; i--) if (!prof[i]) prof[i] = prof[i + 1];
+  for (let i = 1; i < prof.length; i++) prof[i] = Math.min(prof[i], prof[i - 1] || prof[i]); // giữ dạng thu hẹp dần lên đỉnh
+  radiusAt = y => { const f = Math.min(bins - 1.001, Math.max(0, y / H * bins - .5)), i = Math.floor(f); return prof[i] + (prof[i + 1] - prof[i]) * (f - i); };
+  tree.add(model); modelReady = true; layoutGifts();
+}, undefined, err => { console.warn('Không tải được cây 3D:', err); layoutGifts(); });
 
 // Ánh sáng nền
 scene.add(new THREE.HemisphereLight(0xcfe3ff, 0x2a1a22, .55));
@@ -198,19 +129,19 @@ const rim = new THREE.DirectionalLight(0x7fb0ff, .9); rim.position.set(-6, 5, -7
   const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
   const g = x.createRadialGradient(128, 128, 10, 128, 128, 128); g.addColorStop(0, 'rgba(170,190,220,.9)'); g.addColorStop(.55, 'rgba(120,140,175,.55)'); g.addColorStop(1, 'rgba(60,80,120,0)');
   x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-  const snow = new THREE.Mesh(new THREE.CircleGeometry(5.6, 64), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false}));
+  const snow = new THREE.Mesh(new THREE.CircleGeometry(4.6, 64), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false}));
   snow.rotation.x = -Math.PI / 2; snow.position.y = .005; scene.add(snow);
-  const shadowPlane = new THREE.Mesh(new THREE.CircleGeometry(5.6, 48), new THREE.ShadowMaterial({opacity: .55}));
+  const shadowPlane = new THREE.Mesh(new THREE.CircleGeometry(4.6, 48), new THREE.ShadowMaterial({opacity: .55}));
   shadowPlane.rotation.x = -Math.PI / 2; shadowPlane.position.y = .02; shadowPlane.receiveShadow = true; scene.add(shadowPlane);
 }
 const warmL = new THREE.PointLight(C(T.glow), 14, 14); warmL.position.set(0, 4, 5); scene.add(warmL);
 
 // Đế cây: vòng sáng, bụi sáng, vòng hộp quà trang trí
-const ring = new THREE.Mesh(new THREE.TorusGeometry(3.9, .03, 8, 120), new THREE.MeshBasicMaterial({color: C(T.ring), transparent: true, opacity: .9}));
+const ring = new THREE.Mesh(new THREE.TorusGeometry(3.0, .025, 8, 120), new THREE.MeshBasicMaterial({color: C(T.ring), transparent: true, opacity: .9}));
 ring.rotation.x = Math.PI / 2; ring.position.y = .04; tree.add(ring);
-const floor = halo(glowTex, C(T.ring), 11, .22); floor.position.y = .05; tree.add(floor);
+const floor = halo(glowTex, C(T.ring), 8, .22); floor.position.y = .05; tree.add(floor);
 tree.add(makePoints(1800, (o) => {
-  const a = Math.random() * 6.2832, r = 1 + Math.pow(Math.random(), .6) * 2.9;
+  const a = Math.random() * 6.2832, r = .8 + Math.pow(Math.random(), .6) * 2.1;
   o.p.set(Math.cos(a) * r, rnd(0, .1), Math.sin(a) * r); o.c = tmp.copy(C(T.ring)).lerp(C('#ffffff'), Math.random() * .4); o.s = rnd(.04, .08);
 }));
 const bm = c => new THREE.MeshStandardMaterial({color: c, roughness: .5, metalness: .1, emissive: c, emissiveIntensity: .12});
@@ -221,12 +152,6 @@ function giftBox(w, h, d, c, rc) {
   const bow = new THREE.Mesh(new THREE.SphereGeometry(Math.min(w, d) * .15, 10, 8), bm(rc)); bow.position.y = h / 2 + .03; bow.scale.y = .7;
   g.add(r1, r2, bow); return g;
 }
-for (let k = 0; k < 9; k++) {
-  const a = (k / 9) * 6.2832 + rnd(-.1, .1), r = 3.3 + rnd(-.1, .3), s = rnd(.4, .7), h = s * rnd(.7, 1);
-  const g = giftBox(s, h, s, T.gifts[k % T.gifts.length], T.gifts[(k + 2) % T.gifts.length] === T.gifts[k % T.gifts.length] ? '#ffffff' : T.gifts[(k + 2) % T.gifts.length]);
-  g.position.set(Math.cos(a) * r, h / 2, Math.sin(a) * r); g.rotation.y = rnd(0, 3); tree.add(g);
-}
-
 // Bầu trời sao + bụi bay lên
 const sky = makePoints(2200, (o) => {
   o.p.set(rnd(-1, 1), rnd(-.3, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(18, 50));
@@ -263,6 +188,7 @@ function makeGift(gf, i) {
   const h = halo(glowTex, C('#ffd98a'), 2.0, .4); h.position.y = -.46; g.add(h);
   g.scale.setScalar(1.05); Object.assign(g.userData, {lid, halo: h, icon: gf.icon}); return g;
 }
+function layoutGifts() {
 const order = gifts.map((g, i) => ['gift', i]);
 const N = order.length, gcd = (a, b) => b ? gcd(b, a % b) : a;
 let stepL = Math.max(1, Math.round(N * .38)); while (gcd(stepL, N) !== 1) stepL++;
@@ -270,11 +196,12 @@ order.forEach(([kind, i], k) => {
   const g = makeGift(gifts[i], i);
   // góc chia đều quanh cây; độ cao so le để hai món cạnh nhau không chồng lên nhau
   const level = (k * stepL) % N / Math.max(1, N - 1);
-  const y = 2.4 + level * (H - 3.1), a = (k / N) * 6.2832 + .4, r = radiusAt(y) * .85 + .55;
+  const y = 2.3 + level * (H - 4.1), a = (k / N) * 6.2832 + .4, r = radiusAt(y) * .85 + .55;
   g.position.set(Math.cos(a) * r, y, Math.sin(a) * r); g.rotation.y = -a + Math.PI / 2;
   g.userData.base = g.position.clone(); g.userData.dir = new THREE.Vector3(Math.cos(a), rnd(-.2, .5), Math.sin(a)).multiplyScalar(rnd(1.2, 2.2)); g.userData.ph = k;
   tree.add(g); hung.push(g); clickables.push(g);
 });
+}
 window.Tree3D = {
   screenPos(kind, i) { // toạ độ trên màn hình của một quà/ảnh (dùng để kiểm thử)
     const g = hung.find(o => o.userData.kind === kind && o.userData.index === i); if (!g) return null;
@@ -300,7 +227,7 @@ function resize() {
   renderer.setSize(w, h); camera.aspect = w / h;
   const th = Math.tan(camera.fov * Math.PI / 360);
   uniforms.uScale.value = h * renderer.getPixelRatio() / (2 * th);
-  const D = Math.max(9, 12.8 / (2 * th), 4.6 / (th * camera.aspect));
+  const D = Math.max(9, 10.6 / (2 * th), 3.7 / (th * camera.aspect));
   camera.position.sub(controls.target).setLength(D).add(controls.target); camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(wrap); resize();
@@ -334,7 +261,6 @@ const clock = new THREE.Clock();
   });
   ring.rotation.z = t * .1;
   sky.rotation.y = t * .004;
-  star.rotation.y = t * .6; topStar.scale.setScalar(2 + .2 * Math.sin(t * 2));
   controls.update();
   if (wrap.clientWidth) renderer.render(scene, camera);
 })();
