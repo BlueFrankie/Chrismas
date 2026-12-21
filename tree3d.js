@@ -31,6 +31,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure
 wrap.appendChild(renderer.domElement);
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; // phản chiếu cho kim loại
 
+const TREE_ENV = .55, TREE_TINT = .78, TREE_SAT = 1.55;
 const H = 7.2, R = 2.7, rnd = (a, b) => a + Math.random() * (b - a);
 
 function glowTexture(spikes) {
@@ -97,7 +98,7 @@ const tmp = new THREE.Color();
 // ===== Cây thông: mô hình 3D (.glb) =====
 let radiusAt = y => R * Math.max(0, 1 - y / H); // bán kính tán cây theo độ cao (sẽ đo lại từ mô hình sau khi tải)
 let modelReady = false; const statusEl = document.getElementById('treeStatus');
-new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('assets/christmas-tree.glb?v=8', gltf => {
+new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('assets/christmas-tree.glb?v=9', gltf => {
   const model = gltf.scene;
   let box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3());
   model.scale.multiplyScalar(H / size.y); model.updateMatrixWorld(true);
@@ -105,6 +106,7 @@ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('assets/christmas-tree.g
   // lấy toạ độ đỉnh trong hệ thế giới
   const pts = []; const v = new THREE.Vector3();
   model.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; o.frustumCulled = false;
+    (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.envMapIntensity = TREE_ENV; m.color.setScalar(TREE_TINT); m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float lum = dot(diffuseColor.rgb, vec3(.299,.587,.114)); diffuseColor.rgb = clamp(mix(vec3(lum), diffuseColor.rgb, TREE_SAT), 0., 1.);'.replace('TREE_SAT', TREE_SAT.toFixed(2))); }; });
     const pa = o.geometry.attributes.position; for (let i = 0; i < pa.count; i += 2) pts.push(v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld).clone()); });
   // căn thân cây vào trục giữa (dựa vào tâm của phần giữa cây)
   let cx = 0, cz = 0, n = 0; for (const p of pts) if (p.y > H * .4 && p.y < H * .75) { cx += p.x; cz += p.z; n++; }
@@ -121,8 +123,8 @@ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('assets/christmas-tree.g
 err => { console.warn('Không tải được cây 3D:', err); if (statusEl) { statusEl.classList.add('err'); statusEl.textContent = 'Không tải được cây 3D (' + ((err && err.message) || 'lỗi mạng') + '). Hãy tải lại trang.'; } layoutGifts(); });
 
 // Ánh sáng nền
-scene.add(new THREE.HemisphereLight(0xcfe3ff, 0x2a1a22, .55));
-const sunL = new THREE.DirectionalLight(0xfff0e0, 1.6); sunL.position.set(4, 9, 6); sunL.castShadow = true;
+scene.add(new THREE.HemisphereLight(0xcfe3ff, 0x1a1a22, .35));
+const sunL = new THREE.DirectionalLight(0xfff0e0, 1.25); sunL.position.set(4, 9, 6); sunL.castShadow = true;
 sunL.shadow.mapSize.set(1024, 1024); Object.assign(sunL.shadow.camera, {left: -5.5, right: 5.5, top: 9, bottom: -2, near: .5, far: 28}); sunL.shadow.bias = -.0008; sunL.shadow.normalBias = .03; scene.add(sunL);
 const rim = new THREE.DirectionalLight(0x7fb0ff, .9); rim.position.set(-6, 5, -7); scene.add(rim);
 // nền tuyết nhận bóng của cây
@@ -135,7 +137,7 @@ const rim = new THREE.DirectionalLight(0x7fb0ff, .9); rim.position.set(-6, 5, -7
   const shadowPlane = new THREE.Mesh(new THREE.CircleGeometry(4.6, 48), new THREE.ShadowMaterial({opacity: .55}));
   shadowPlane.rotation.x = -Math.PI / 2; shadowPlane.position.y = .02; shadowPlane.receiveShadow = true; scene.add(shadowPlane);
 }
-const warmL = new THREE.PointLight(C(T.glow), 14, 14); warmL.position.set(0, 4, 5); scene.add(warmL);
+const warmL = new THREE.PointLight(C('#ffd9a0'), 5, 14); warmL.position.set(0, 4, 5); scene.add(warmL);
 
 // Đế cây: vòng sáng, bụi sáng, vòng hộp quà trang trí
 const ring = new THREE.Mesh(new THREE.TorusGeometry(3.0, .025, 8, 120), new THREE.MeshBasicMaterial({color: C(T.ring), transparent: true, opacity: .9}));
