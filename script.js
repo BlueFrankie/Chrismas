@@ -7,7 +7,9 @@ $('letter').innerHTML=C.letter.map((t,i)=>`<p style="animation-delay:${.5+i*1.2}
 [...$('letter').children].forEach((p,i)=>p.textContent=C.letter[i]);
 $('sign').textContent=`— ${C.me}`;
 if(C.together){
-  const d=Math.floor((Date.now()-new Date(C.together))/864e5);
+  const P=t=>{const[a,b,c]=t.split('-').map(Number);return Date.UTC(a,b-1,c)};
+  const now=new Date(),end=C.until?P(C.until):Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+  const d=Math.round((end-P(C.together))/864e5);
   if(d>0)$('days').textContent=`Mình đã yêu nhau ${d} ngày 💕`;
 }
 $('reasons').innerHTML=C.reasons.map((r,i)=>`<li style="animation-delay:${i*.6}s"></li>`).join('');

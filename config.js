@@ -2,7 +2,8 @@
 const CONFIG = {
   her: "Em yêu",                 // tên/biệt danh của người ấy
   me: "Anh",                     // tên của bạn
-  together: "2024-02-14",        // ngày hai người yêu nhau (YYYY-MM-DD), để trống nếu không muốn hiện
+  together: "2026-01-23",        // ngày hai người yêu nhau (YYYY-MM-DD), để trống nếu không muốn hiện
+  until: "2026-12-23",           // ngày tính tới (YYYY-MM-DD); để trống thì tính tới hôm nay
   theme: "rose",                 // màu cây: "rose" (hồng) hoặc "emerald" (xanh vàng)
   envelopeHint: "Có một lá thư Giáng sinh dành riêng cho em 💌",
 

@@ -98,7 +98,7 @@ const tmp = new THREE.Color();
 // ===== Cây thông: mô hình 3D (.glb) =====
 let radiusAt = y => R * Math.max(0, 1 - y / H); // bán kính tán cây theo độ cao (sẽ đo lại từ mô hình sau khi tải)
 let modelReady = false; const statusEl = document.getElementById('treeStatus');
-new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('assets/christmas-tree.glb?v=12', gltf => {
+new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('assets/christmas-tree.glb?v=13', gltf => {
   const model = gltf.scene;
   let box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3());
   model.scale.multiplyScalar(H / size.y); model.updateMatrixWorld(true);
