@@ -97,7 +97,7 @@ const tmp = new THREE.Color();
 // ===== Cây thông: mô hình 3D (.glb) =====
 let radiusAt = y => R * Math.max(0, 1 - y / H); // bán kính tán cây theo độ cao (sẽ đo lại từ mô hình sau khi tải)
 let modelReady = false; const statusEl = document.getElementById('treeStatus');
-new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('assets/christmas-tree.glb?v=7', gltf => {
+new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('assets/christmas-tree.glb?v=8', gltf => {
   const model = gltf.scene;
   let box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3());
   model.scale.multiplyScalar(H / size.y); model.updateMatrixWorld(true);
@@ -117,7 +117,7 @@ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('assets/christmas-tree.g
   for (let i = 1; i < prof.length; i++) prof[i] = Math.min(prof[i], prof[i - 1] || prof[i]); // giữ dạng thu hẹp dần lên đỉnh
   radiusAt = y => { const f = Math.min(bins - 1.001, Math.max(0, y / H * bins - .5)), i = Math.floor(f); return prof[i] + (prof[i + 1] - prof[i]) * (f - i); };
   tree.add(model); modelReady = true; layoutGifts(); statusEl && statusEl.classList.add('hide');
-}, ev => { if (statusEl) statusEl.textContent = 'Đang tải cây thông… ' + Math.min(99, Math.round(ev.loaded / (ev.total || 5400000) * 100)) + '%'; },
+}, ev => { if (statusEl) statusEl.textContent = 'Đang tải cây thông… ' + Math.min(99, Math.round(ev.loaded / (ev.total || 31208184) * 100)) + '%'; },
 err => { console.warn('Không tải được cây 3D:', err); if (statusEl) { statusEl.classList.add('err'); statusEl.textContent = 'Không tải được cây 3D (' + ((err && err.message) || 'lỗi mạng') + '). Hãy tải lại trang.'; } layoutGifts(); });
 
 // Ánh sáng nền
