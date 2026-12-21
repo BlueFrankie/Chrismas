@@ -12,15 +12,6 @@ const CONFIG = {
     "Anh không hứa sẽ hoàn hảo, nhưng anh hứa sẽ luôn nắm tay em, qua thật nhiều mùa Noel nữa."
   ],
 
-  // Ảnh kỷ niệm: bỏ ảnh vào thư mục images/ rồi ghi tên file. Chưa có ảnh thì hiện khung emoji.
-  memories: [
-    { img: "images/1.jpg", caption: "Lần đầu mình đi chơi cùng nhau", emoji: "🌸" },
-    { img: "images/2.jpg", caption: "Ngày em cười đẹp nhất", emoji: "☕" },
-    { img: "images/3.jpg", caption: "Mùa Noel đầu tiên của mình", emoji: "🎄" },
-    { img: "images/4.jpg", caption: "Chuyến đi mình nhớ mãi", emoji: "🌊" },
-    { img: "images/5.jpg", caption: "Ngày anh nói yêu em", emoji: "💖" }
-  ],
-
   reasons: [
     "Vì nụ cười của em làm anh vui cả ngày",
     "Vì em luôn lắng nghe anh",
@@ -30,7 +21,7 @@ const CONFIG = {
 
   // 🎁 Quà treo trên cây thông (tối đa 8 món). Bấm vào quà nào thì hiện món đó.
   treeTitle: "Cây thông của mình 🎄",
-  treeHint: "Kéo để xoay cây · Bấm vào quà hoặc ảnh treo trên cây",
+  treeHint: "Kéo để xoay cây · Bấm vào quà treo trên cây",
   gifts: [
     { icon: "💌", title: "Một lá thư nhỏ",  text: "Anh viết riêng cho em: em là điều tuyệt nhất của năm nay." },
     { icon: "🎟️", title: "Phiếu hẹn hò",    text: "Một buổi tối em chọn, anh lo hết. Dùng bất cứ lúc nào!" },

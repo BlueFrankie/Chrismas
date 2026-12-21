@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
-// 🎄 Cây thông ánh sáng: hạt sáng + quả cầu 3D + vòng quà + ảnh polaroid & quà treo
+// 🎄 Cây thông 3D: cành lá kim + quả cầu kim loại + sao + vòng quà + quà treo (bấm để mở)
 const wrap = document.getElementById('tree'), root = document.getElementById('s-tree');
 const CFG = (typeof CONFIG !== 'undefined') ? CONFIG : {};
 const THEMES = {
@@ -239,7 +239,7 @@ scene.add(makePoints(500, (o) => {
 }, .16));
 
 // ===== Treo ảnh + treo quà (xen kẽ quanh cây) =====
-const gifts = CFG.gifts || [], mems = CFG.memories || [];
+const gifts = CFG.gifts || [];
 const clickables = [], hung = [];
 function emojiSprite(ch, size = .8) {
   const c = document.createElement('canvas'); c.width = c.height = 128;
@@ -263,33 +263,11 @@ function makeGift(gf, i) {
   const h = halo(glowTex, C('#ffd98a'), 2.0, .4); h.position.y = -.46; g.add(h);
   g.scale.setScalar(1.05); Object.assign(g.userData, {lid, halo: h, icon: gf.icon}); return g;
 }
-function placeholderTexture(m) {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
-  const g = x.createLinearGradient(0, 0, 256, 256); g.addColorStop(0, '#ffd1dc'); g.addColorStop(1, '#ff9fb8'); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-  x.font = '120px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(m.emoji || '💖', 128, 138);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
-function makePhoto(m, i) {
-  const g = new THREE.Group(); g.userData = {kind: 'photo', index: i};
-  const s = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .4, 5), strMat); s.position.y = -.2; g.add(s);
-  const fr = new THREE.Mesh(new THREE.BoxGeometry(.96, 1.16, .04), new THREE.MeshBasicMaterial({color: 0xfdf6e8})); fr.position.y = -.4 - .58; g.add(fr);
-  const pm = new THREE.MeshBasicMaterial({map: placeholderTexture(m)});
-  const ph = new THREE.Mesh(new THREE.PlaneGeometry(.8, .8), pm); ph.position.set(0, -.4 - .5, .025); g.add(ph);
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(.8, .8), new THREE.MeshBasicMaterial({color: 0xf3e9d6})); back.position.set(0, -.4 - .5, -.025); back.rotation.y = Math.PI; g.add(back);
-  const h = halo(glowTex, C(T.glow), 1.7, .12); h.position.y = -.98; h.raycast = () => {}; g.add(h);
-  g.scale.setScalar(.72);
-  if (m.img) new THREE.TextureLoader().load(m.img, tex => { // cắt ảnh vuông ở giữa
-    tex.colorSpace = THREE.SRGBColorSpace; const w = tex.image.width, hh = tex.image.height;
-    if (w > hh) { tex.repeat.x = hh / w; tex.offset.x = (1 - tex.repeat.x) / 2; } else { tex.repeat.y = w / hh; tex.offset.y = (1 - tex.repeat.y) / 2; }
-    pm.map = tex; pm.needsUpdate = true; g.userData.loaded = true;
-  }, undefined, () => {});
-  return g;
-}
-const order = []; for (let k = 0; k < Math.max(gifts.length, mems.length); k++) { if (k < mems.length) order.push(['photo', k]); if (k < gifts.length) order.push(['gift', k]); }
+const order = gifts.map((g, i) => ['gift', i]);
 const N = order.length, gcd = (a, b) => b ? gcd(b, a % b) : a;
 let stepL = Math.max(1, Math.round(N * .38)); while (gcd(stepL, N) !== 1) stepL++;
 order.forEach(([kind, i], k) => {
-  const g = kind === 'gift' ? makeGift(gifts[i], i) : makePhoto(mems[i], i);
+  const g = makeGift(gifts[i], i);
   // góc chia đều quanh cây; độ cao so le để hai món cạnh nhau không chồng lên nhau
   const level = (k * stepL) % N / Math.max(1, N - 1);
   const y = 2.4 + level * (H - 3.1), a = (k / N) * 6.2832 + .4, r = radiusAt(y) * .85 + .55;
@@ -340,7 +318,7 @@ renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.
 renderer.domElement.addEventListener('pointerup', e => {
   if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6) {
     const u = pick(e);
-    if (u) (u.kind === 'gift' ? window.onGiftClick : window.onPhotoClick)?.(u.index);
+    if (u) window.onGiftClick?.(u.index);
   }
   down = null; clearTimeout(resize.t); resize.t = setTimeout(() => controls.autoRotate = true, 2500);
 });

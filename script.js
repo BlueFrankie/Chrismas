@@ -10,8 +10,6 @@ if(C.together){
   const d=Math.floor((Date.now()-new Date(C.together))/864e5);
   if(d>0)$('days').textContent=`Mình đã yêu nhau ${d} ngày 💕`;
 }
-$('memories').innerHTML=C.memories.map(m=>`<div class="mem"><div class="ph"><img src="${m.img}" alt="" onerror="this.replaceWith(document.createTextNode('${m.emoji||'💖'}'))"></div><p></p></div>`).join('');
-[...document.querySelectorAll('.mem p')].forEach((p,i)=>p.textContent=C.memories[i].caption);
 $('reasons').innerHTML=C.reasons.map((r,i)=>`<li style="animation-delay:${i*.6}s"></li>`).join('');
 [...$('reasons').children].forEach((li,i)=>li.textContent=C.reasons[i]);
 $('question').textContent=C.finalQuestion;
@@ -31,16 +29,6 @@ upd();
 $('gClose').onclick=()=>$('modal').hidden=true;
 let openedAt=0;const justOpened=()=>performance.now()-openedAt<450; // bỏ qua cú click ảo ngay sau khi chạm mở
 $('modal').onclick=e=>{if(e.target===$('modal')&&!justOpened())$('modal').hidden=true};
-// Xem ảnh treo trên cây ở cỡ lớn
-window.onPhotoClick=i=>{
-  const m=C.memories[i];if(!m)return;
-  const im=document.createElement('img');im.alt='';im.src=m.img;
-  im.onerror=()=>{$('pImg').textContent=m.emoji||'💖';$('pImg').classList.add('emo')};
-  $('pImg').classList.remove('emo');$('pImg').replaceChildren(im);
-  $('pCap').textContent=m.caption;$('photoModal').hidden=false;openedAt=performance.now();hearts(10);
-};
-$('pClose').onclick=()=>$('photoModal').hidden=true;
-$('photoModal').onclick=e=>{if(e.target===$('photoModal')&&!justOpened())$('photoModal').hidden=true};
 
 // Chuyển màn
 function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');scrollTo(0,0)}
