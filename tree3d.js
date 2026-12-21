@@ -98,7 +98,7 @@ const tmp = new THREE.Color();
 // ===== Cây thông: mô hình 3D (.glb) =====
 let radiusAt = y => R * Math.max(0, 1 - y / H); // bán kính tán cây theo độ cao (sẽ đo lại từ mô hình sau khi tải)
 let modelReady = false; const statusEl = document.getElementById('treeStatus');
-new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('assets/christmas-tree.glb?v=10', gltf => {
+new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('assets/christmas-tree.glb?v=11', gltf => {
   const model = gltf.scene;
   let box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3());
   model.scale.multiplyScalar(H / size.y); model.updateMatrixWorld(true);
@@ -106,7 +106,7 @@ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('assets/christmas-tree.g
   // lấy toạ độ đỉnh trong hệ thế giới
   const pts = []; const v = new THREE.Vector3();
   model.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; o.frustumCulled = false;
-    (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.envMapIntensity = TREE_ENV; m.color.setScalar(TREE_TINT); m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float lum = dot(diffuseColor.rgb, vec3(.299,.587,.114)); diffuseColor.rgb = clamp(mix(vec3(lum), diffuseColor.rgb, TREE_SAT), 0., 1.);'.replace('TREE_SAT', TREE_SAT.toFixed(2))); }; });
+    (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.envMapIntensity = TREE_ENV; m.color.setScalar(TREE_TINT); m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n if (diffuseColor.g > diffuseColor.r*1.15 && diffuseColor.g > diffuseColor.b*1.2) discard;\n float lum = dot(diffuseColor.rgb, vec3(.299,.587,.114)); diffuseColor.rgb = clamp(mix(vec3(lum), diffuseColor.rgb, TREE_SAT), 0., 1.);'.replace('TREE_SAT', TREE_SAT.toFixed(2))); }; });
     const pa = o.geometry.attributes.position; for (let i = 0; i < pa.count; i += 2) pts.push(v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld).clone()); });
   // căn thân cây vào trục giữa (dựa vào tâm của phần giữa cây)
   let cx = 0, cz = 0, n = 0; for (const p of pts) if (p.y > H * .4 && p.y < H * .75) { cx += p.x; cz += p.z; n++; }
@@ -133,10 +133,10 @@ function addDetail(model) {
   model.traverse(o => { const im = o.isMesh && o.material.map && o.material.map.image; if (im && !mask) {
     tw = th = 512; const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(im, 0, 0, 512, 512); mask = x.getImageData(0, 0, 512, 512).data; } });
   // một cụm lá kim: nhiều kim mảnh xoè hình nan quạt
-  const pos = [], NE = 18;
+  const pos = [], NE = 9;
   for (let k = 0; k < NE; k++) {
-    const a = k / NE * 6.2832 + rnd(-.2, .2), tl = .5 + .5 * ((k * 7) % 5) / 4, len = .2 + .1 * tl, spread = .55 + .5 * tl;
-    const dx = Math.cos(a) * spread, dz = Math.sin(a) * spread, dy = 1, w = .012;
+    const a = k / NE * 6.2832 + rnd(-.2, .2), tl = .5 + .5 * ((k * 7) % 5) / 4, len = .11 + .06 * tl, spread = .55 + .5 * tl;
+    const dx = Math.cos(a) * spread, dz = Math.sin(a) * spread, dy = 1, w = .006;
     const bx = (k % 3 - 1) * .01, by = .02 * (k % 4);
     pos.push(bx - w, by, 0, bx + w, by, 0, bx + dx * len, by + dy * len, dz * len);
   }
@@ -146,21 +146,21 @@ function addDetail(model) {
   model.traverse(o => { if (!o.isMesh || !mask) return;
     const pa = o.geometry.attributes.position, na = o.geometry.attributes.normal, ua = o.geometry.attributes.uv; if (!na || !ua) return;
     nm.getNormalMatrix(o.matrixWorld);
-    for (let i = 0; i < pa.count; i += 3) {
+    for (let i = 0; i < pa.count; i += 2) {
       v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld); if (v.y < .5 || v.y > STAR_Y - .15) continue;
       const px = Math.min(tw - 1, Math.floor((ua.getX(i) % 1 + 1) % 1 * tw)), py = Math.min(th - 1, Math.floor((1 - (ua.getY(i) % 1 + 1) % 1) * th)), j = (py * tw + px) * 4;
       const r = mask[j], gg = mask[j + 1], b = mask[j + 2]; if (!(gg > r * 1.15 && gg > b * 1.2)) continue;
       nrm.fromBufferAttribute(na, i).applyMatrix3(nm).normalize();
       cands.push([v.x, v.y, v.z, nrm.x, nrm.y, nrm.z]);
     } });
-  const N = Math.min(3200, cands.length);
+  const N = Math.min(26000, cands.length);
   const im = new THREE.InstancedMesh(g, mat, N), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
   for (let i = 0; i < N; i++) {
     const c = cands[(Math.random() * cands.length) | 0];
-    nrm.set(c[3] + rnd(-.3, .3), c[4] + .45, c[5] + rnd(-.3, .3)).normalize(); // hơi chếch lên như lá thật
-    q.setFromUnitVectors(up, nrm); sc.setScalar(rnd(.55, .95));
+    nrm.set(c[3] + rnd(-.35, .35), c[4] + .3, c[5] + rnd(-.35, .35)).normalize(); // hơi chếch lên như lá thật
+    q.setFromUnitVectors(up, nrm); sc.setScalar(rnd(.7, 1.15));
     m4.compose(v.set(c[0], c[1], c[2]), q, sc); im.setMatrixAt(i, m4);
-    im.setColorAt(i, col.setHSL(rnd(.3, .37), rnd(.5, .65), rnd(.05, .12)));
+    im.setColorAt(i, col.setHSL(rnd(.3, .38), rnd(.55, .7), rnd(.035, .1)));
   }
   im.castShadow = false; im.frustumCulled = false; tree.add(im);
   im.matrixAutoUpdate = true;
