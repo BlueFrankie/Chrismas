@@ -1,10 +1,7 @@
 const $=id=>document.getElementById(id), C=CONFIG;
 
 // Đổ nội dung từ config
-$('greet').textContent=`Gửi ${C.her},`;
-$('letter').innerHTML=C.letter.map((t,i)=>`<p style="animation-delay:${.5+i*1.2}s"></p>`).join('');
-[...$('letter').children].forEach((p,i)=>p.textContent=C.letter[i]);
-$('sign').textContent=`— ${C.me}`;
+$('welcome').textContent=C.welcome;
 $('question').textContent=C.finalQuestion;
 $('yes').textContent=C.yesText;$('no').textContent=C.noText;
 
