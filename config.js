@@ -5,7 +5,7 @@ const CONFIG = {
 
   // 🎁 Quà treo trên cây thông (tối đa 8 món). Bấm vào quà nào thì hiện món đó.
   treeTitle: "Cây thông noel của chúng ta 🎄",
-  treeHint: "Kéo để xoay cây · Bấm vào quà treo trên cây",
+  treeHint: "Cùng xem những món quà anh đã chuẩn bị cho bé nào",
   gifts: [
     { icon: "💋", title: "Một nụ hôn lốc xoáy kiểu Pháp", text: "Chuẩn bị tinh thần nhé, nhận quà tại chỗ, không hoàn không đổi!" },
     { icon: "🥩", title: "Vé buffet thịt bò trọn đời",    text: "Em cứ ăn, anh cứ nướng. Vé này không có hạn sử dụng." },
