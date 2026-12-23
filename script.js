@@ -1,19 +1,10 @@
 const $=id=>document.getElementById(id), C=CONFIG;
 
 // Đổ nội dung từ config
-$('hint').textContent=C.envelopeHint;
 $('greet').textContent=`Gửi ${C.her},`;
 $('letter').innerHTML=C.letter.map((t,i)=>`<p style="animation-delay:${.5+i*1.2}s"></p>`).join('');
 [...$('letter').children].forEach((p,i)=>p.textContent=C.letter[i]);
 $('sign').textContent=`— ${C.me}`;
-if(C.together){
-  const P=t=>{const[a,b,c]=t.split('-').map(Number);return Date.UTC(a,b-1,c)};
-  const now=new Date(),end=C.until?P(C.until):Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
-  const d=Math.round((end-P(C.together))/864e5);
-  if(d>0)$('days').textContent=`Mình đã yêu nhau ${d} ngày 💕`;
-}
-$('reasons').innerHTML=C.reasons.map((r,i)=>`<li style="animation-delay:${i*.6}s"></li>`).join('');
-[...$('reasons').children].forEach((li,i)=>li.textContent=C.reasons[i]);
 $('question').textContent=C.finalQuestion;
 $('yes').textContent=C.yesText;$('no').textContent=C.noText;
 
@@ -34,7 +25,6 @@ $('modal').onclick=e=>{if(e.target===$('modal')&&!justOpened())$('modal').hidden
 
 // Chuyển màn
 function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');scrollTo(0,0)}
-$('envelope').onclick=()=>{$('envelope').classList.add('open');hearts(25);setTimeout(()=>go('s-letter'),900)};
 document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>go(b.dataset.next));
 
 // Nút "Để em nghĩ đã" né chuột

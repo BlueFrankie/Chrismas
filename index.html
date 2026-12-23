@@ -4,35 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gửi em, vào mùa Giáng sinh 💌</title>
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
 
-<!-- 1. Phong bì -->
-<section id="s-env" class="screen active">
-  <div class="envelope" id="envelope">
-    <div class="flap"></div><div class="heart">❤️</div>
-  </div>
-  <p class="hint" id="hint"></p>
-</section>
-
 <!-- 2. Thư -->
-<section id="s-letter" class="screen">
+<section id="s-letter" class="screen active">
   <div class="paper">
     <h2 id="greet"></h2>
     <div id="letter"></div>
     <p class="sign" id="sign"></p>
-    <p class="days" id="days"></p>
-    <button class="btn" data-next="s-why">Vì sao anh yêu em →</button>
+    <button class="btn" data-next="s-tree">Anh có quà cho em →</button>
   </div>
-</section>
-
-<!-- 4. Lý do -->
-<section id="s-why" class="screen">
-  <h2 class="title">Vì sao anh yêu em</h2>
-  <ul class="reasons" id="reasons"></ul>
-  <button class="btn" data-next="s-tree">Anh có quà cho em →</button>
 </section>
 
 <!-- 5. Cây thông quà tặng -->
@@ -73,8 +57,8 @@
 </section>
 
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
-<script src="config.js?v=13"></script>
-<script src="script.js?v=13"></script>
-<script type="module" src="tree3d.js?v=13"></script>
+<script src="config.js?v=14"></script>
+<script src="script.js?v=14"></script>
+<script type="module" src="tree3d.js?v=14"></script>
 </body>
 </html>
