@@ -8,7 +8,7 @@ $('yes').textContent=C.yesText;$('no').textContent=C.noText;
 // Cây thông 3D quà tặng (cảnh dựng trong tree3d.js)
 $('treeTitle').textContent=C.treeTitle;$('treeHint').textContent=C.treeHint;
 const openedSet=new Set();
-const upd=()=>{$('count').textContent=`Đã mở ${openedSet.size}/${C.gifts.length} món quà`;if(openedSet.size===C.gifts.length)$('toEnd').hidden=false};
+const upd=()=>{$('count').textContent=`Bé đã khui ${openedSet.size}/${C.gifts.length} món quà rồi nè 🎁`;if(openedSet.size===C.gifts.length)$('toEnd').hidden=false};
 window.onGiftClick=i=>{
   const g=C.gifts[i];if(!g)return;
   $('gIcon').textContent=g.icon;$('gTitle').textContent=g.title;$('gText').textContent=g.text;
