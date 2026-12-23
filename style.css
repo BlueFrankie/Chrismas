@@ -49,6 +49,9 @@ body{min-height:100vh;font-family:Georgia,'Segoe UI',serif;color:#fff;background
 .gift-box{background:var(--paper);color:#4a2f2f;border-radius:18px;padding:2rem 1.6rem;max-width:340px;width:100%;text-align:center;display:flex;flex-direction:column;gap:.8rem;align-items:center;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 .gift-box h3{color:var(--rose);font-size:1.5rem}
 .g-icon{font-size:4.5rem}
+.g-icon:empty{display:none}
+.g-img{display:block;width:100%;max-height:45vh;object-fit:contain;border-radius:12px;background:#000}
+.g-img[hidden]{display:none}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
 
 /* Hộp quà treo kiểu thật */

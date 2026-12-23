@@ -10,7 +10,7 @@ const CONFIG = {
     { icon: "💋", title: "Một nụ hôn lốc xoáy kiểu Pháp", text: "Chuẩn bị tinh thần nhé, nhận quà tại chỗ, không hoàn không đổi!" },
     { icon: "🥩", title: "Vé buffet thịt bò trọn đời",    text: "Em cứ ăn, anh cứ nướng. Vé này không có hạn sử dụng." },
     { icon: "💑", title: "Một đời bên em",                text: "Món này anh tặng rồi là không lấy lại được đâu." },
-    { icon: "🤫", title: "Một món quà bí mật",            text: "Gặp anh rồi em sẽ biết 😉" },
+    { icon: "🤫", title: "Một món quà bí mật",            image: "assets/secret.jpg",            text: "Gặp anh rồi em sẽ biết 😉" },
     { icon: "🤗", title: "Voucher ôm trọn đời",           text: "Dùng bất cứ lúc nào, không giới hạn số lần." },
     { icon: "✈️", title: "Vé du lịch năm châu",           text: "Mình cùng đi khắp thế giới, em chọn nơi đầu tiên nhé." }
   ],

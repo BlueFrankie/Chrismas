@@ -12,6 +12,7 @@ const upd=()=>{$('count').textContent=`Bé đã khui ${openedSet.size}/${C.gifts
 window.onGiftClick=i=>{
   const g=C.gifts[i];if(!g)return;
   $('gIcon').textContent=g.icon;$('gTitle').textContent=g.title;$('gText').textContent=g.text;
+  const img=$('gImg');img.hidden=!g.image;if(g.image){img.src=g.image;$('gIcon').textContent=''}else img.removeAttribute('src');
   $('modal').hidden=false;openedAt=performance.now();hearts(12);
   if(!openedSet.has(i)){openedSet.add(i);window.Tree3D&&Tree3D.markOpened(i);upd()}
 };
