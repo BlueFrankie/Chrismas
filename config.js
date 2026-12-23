@@ -7,12 +7,12 @@ const CONFIG = {
   treeTitle: "Cây thông của mình 🎄",
   treeHint: "Kéo để xoay cây · Bấm vào quà treo trên cây",
   gifts: [
-    { icon: "💌", title: "Một lá thư nhỏ",  text: "Anh viết riêng cho em: em là điều tuyệt nhất của năm nay." },
-    { icon: "🎟️", title: "Phiếu hẹn hò",    text: "Một buổi tối em chọn, anh lo hết. Dùng bất cứ lúc nào!" },
-    { icon: "🍫", title: "Socola",          text: "Ngọt như em vậy. Lần gặp tới anh mang cho em nhé." },
-    { icon: "🧣", title: "Cái ôm ấm áp",    text: "Voucher ôm em thật chặt mỗi khi trời lạnh." },
-    { icon: "📷", title: "Một buổi chụp ảnh", text: "Mình cùng đi chụp ảnh thật đẹp để lưu lại kỷ niệm." },
-    { icon: "💍", title: "Lời hứa",         text: "Anh hứa sẽ luôn ở bên em, năm này và nhiều năm nữa." }
+    { icon: "💋", title: "Một nụ hôn lốc xoáy kiểu Pháp", text: "Chuẩn bị tinh thần nhé, nhận quà tại chỗ, không hoàn không đổi!" },
+    { icon: "🥩", title: "Vé buffet thịt bò trọn đời",    text: "Em cứ ăn, anh cứ nướng. Vé này không có hạn sử dụng." },
+    { icon: "💑", title: "Một đời bên em",                text: "Món này anh tặng rồi là không lấy lại được đâu." },
+    { icon: "🤫", title: "Một món quà bí mật",            text: "Gặp anh rồi em sẽ biết 😉" },
+    { icon: "🤗", title: "Voucher ôm trọn đời",           text: "Dùng bất cứ lúc nào, không giới hạn số lần." },
+    { icon: "✈️", title: "Vé du lịch năm châu",           text: "Mình cùng đi khắp thế giới, em chọn nơi đầu tiên nhé." }
   ],
 
   finalQuestion: "Năm sau, và nhiều năm sau nữa, mình cùng đón Giáng sinh nhé?",
