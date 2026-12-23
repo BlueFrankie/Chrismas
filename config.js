@@ -18,5 +18,5 @@ const CONFIG = {
   finalQuestion: "Năm sau, và nhiều năm sau nữa, mình cùng đón Giáng sinh nhé?",
   yesText: "Em đồng ý 💖",
   noText: "Để em nghĩ đã",
-  finalMessage: "Anh yêu em nhiều lắm. Merry Christmas, người của anh! 🎄❤️"
+  finalMessage: "Anh yêu em nhiều lắm. Merry Christmas, bé yêu của anh! 🎄❤️"
 };
