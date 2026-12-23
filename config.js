@@ -4,7 +4,7 @@ const CONFIG = {
   theme: "rose",                 // màu cây: "rose" (hồng) hoặc "emerald" (xanh vàng)
 
   // 🎁 Quà treo trên cây thông (tối đa 8 món). Bấm vào quà nào thì hiện món đó.
-  treeTitle: "Cây thông của mình 🎄",
+  treeTitle: "Cây thông noel của chúng ta 🎄",
   treeHint: "Kéo để xoay cây · Bấm vào quà treo trên cây",
   gifts: [
     { icon: "💋", title: "Một nụ hôn lốc xoáy kiểu Pháp", text: "Chuẩn bị tinh thần nhé, nhận quà tại chỗ, không hoàn không đổi!" },
